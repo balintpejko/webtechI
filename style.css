@@ -1,0 +1,52 @@
+/* Regular */
+@font-face {
+  font-family: 'myFont';
+  src: url("assets/fonts/cool-fonts-font-collection/minecraft-28180/MinecraftRegular-Bmg3.otf") format("opentype");
+  font-weight: normal; 
+  font-style: normal;
+}
+
+/* Italic */
+@font-face {
+  font-family: 'myFont';
+  src: url("assets/fonts/cool-fonts-font-collection/minecraft-28180/MinecraftItalic-R8Mo.otf") format("opentype");
+  font-weight: normal;
+  font-style: italic;
+}
+
+/* Bold */
+@font-face {
+  font-family: 'myFont';
+  src: url("assets/fonts/cool-fonts-font-collection/minecraft-28180/MinecraftBold-nMK1.otf") format("opentype");
+  font-weight: bold; 
+  font-style: normal;
+}
+
+/* Bold + Italic */
+@font-face {
+  font-family: 'myFont';
+  src: url("assets/fonts/cool-fonts-font-collection/minecraft-28180/MinecraftBoldItalic-1y1e.otf") format("opentype");
+  font-weight: bold; 
+  font-style: italic;
+}
+
+:root {
+  --font-family: 'myFont', sans-serif;
+}
+
+body, p {
+  font-family: var(--font-family);
+}
+
+.bold-text {
+  font-weight: bold;
+}
+
+.italic-text {
+  font-style: italic; 
+}
+
+.bold-italic-text {
+  font-weight: bold;
+  font-style: italic;
+}
