@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Bájitalfőző Portál — Bájital Tervező</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+  <nav class="mc-nav">
+    <ul>
+      <li><a href="index.html">Főoldal</a></li>
+      <li><a href="recipes.html">Receptek</a></li>
+      <li><a href="brew.html">Főzőállvány</a></li>
+      <li><a href="custom.html" class="active">Bájital Tervező</a></li>
+    </ul>
+  </nav>
+
+  <main class="page-container">
+    <section class="content-card">
+      <h1>Egyedi Bájital Tervező</h1>
+      <p>Tervezz saját bájitalt! Töltsd ki az alábbi mezőket, hogy elkészíthesd saját bájitalodat!</p>
+
+      <form id="custom-potion-form" novalidate>
+        <div class="form-group">
+          <label for="potion-name">Bájital neve *</label>
+          <input type="text" id="potion-name" name="potionName" class="mc-input" placeholder="pl. Bányászok Szerencséje">
+          <span class="error-msg" id="err-potion-name"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="creator-name">Alkimista (készítő) neve *</label>
+          <input type="text" id="creator-name" name="creatorName" class="mc-input" placeholder="pl. Steve">
+          <span class="error-msg" id="err-creator-name"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="potion-desc">Hatás leírása *</label>
+          <textarea id="potion-desc" name="potionDesc" class="mc-input" rows="3" placeholder="Írd le részletesen, milyen hatást ad a főzet..."></textarea>
+          <span class="error-msg" id="err-potion-desc"></span>
+        </div>
+
+        <div class="form-group" id="type-group">
+          <label>Bájital formája *</label>
+          <div class="choice-row">
+            <label class="choice-label">
+              <input type="radio" name="potionType" value="potion" data-label="Iható főzet"> Iható (Normal)
+            </label>
+            <label class="choice-label">
+              <input type="radio" name="potionType" value="splash_potion" data-label="Dobható főzet"> Dobható (Splash)
+            </label>
+            <label class="choice-label">
+              <input type="radio" name="potionType" value="lingering_potion" data-label="Megmaradó főzet"> Megmaradó (Lingering)
+            </label>
+          </div>
+          <span class="error-msg" id="err-potion-type"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Alkalmazott módosítók</label>
+          <div class="choice-row">
+            <label class="choice-label">
+              <input type="checkbox" name="modifiers" value="Redstone (8:00)"> Redstone (Hosszabbított)
+            </label>
+            <label class="choice-label">
+              <input type="checkbox" name="modifiers" value="Glowstone (II. szint)"> Glowstone (Erősített II)
+            </label>
+            <label class="choice-label">
+              <input type="checkbox" name="modifiers" value="Részecske effekt"> Részecske effekt
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row-split">
+          <div class="form-group">
+            <label for="potion-color">Folyadék színe *</label>
+            <input type="color" id="potion-color" name="potionColor" value="#33EBFF" class="mc-color-input">
+          </div>
+
+          <div class="form-group">
+            <label for="potion-date">Felfedezés dátuma *</label>
+            <input type="date" id="potion-date" name="potionDate" class="mc-input">
+            <span class="error-msg" id="err-potion-date"></span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="mc-btn btn-submit">Bájital Létrehozása</button>
+          <button type="reset" id="reset-form-btn" class="mc-btn">Mezők Törlése</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="content-card">
+      <h2>Elkészített Egyedi Bájitalok (<span id="potion-counter">0</span>)</h2>
+      <p id="empty-list-hint">Még nem hoztál létre egyedi bájitalt. Töltsd ki a fenti űrlapot!</p>
+      <div id="custom-potions-list" class="custom-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    $(document).ready(function () {
+      let createdCount = 0;
+
+      function setFieldError($field, errorSelector, message) {
+        $field.addClass("input-error");
+        $(errorSelector).text(message).slideDown(150);
+      }
+
+      function clearFieldError($field, errorSelector) {
+        $field.removeClass("input-error");
+        $(errorSelector).hide().text("");
+      }
+
+      // Live cleanup when user edits fields
+      $("#potion-name").on("input", function () {
+        if ($(this).val().trim().length >= 3) clearFieldError($(this), "#err-potion-name");
+      });
+
+      $("#creator-name").on("input", function () {
+        if ($(this).val().trim().length >= 2) clearFieldError($(this), "#err-creator-name");
+      });
+
+      $("#potion-desc").on("input", function () {
+        if ($(this).val().trim().length >= 10) clearFieldError($(this), "#err-potion-desc");
+      });
+
+      $("input[name='potionType']").on("change", function () {
+        clearFieldError($("#type-group"), "#err-potion-type");
+      });
+
+      $("#potion-date").on("change", function () {
+        if ($(this).val()) clearFieldError($(this), "#err-potion-date");
+      });
+
+      // Reset button clears errors too
+      $("#reset-form-btn").on("click", function () {
+        $("input, textarea, #type-group").removeClass("input-error");
+        $(".error-msg").hide().text("");
+      });
+
+      // Form Validation & Dynamic DOM Creation
+      $("#custom-potion-form").on("submit", function (e) {
+        e.preventDefault();
+        let isValid = true;
+
+        const $name = $("#potion-name");
+        const $creator = $("#creator-name");
+        const $desc = $("#potion-desc");
+        const $selectedType = $("input[name='potionType']:checked");
+        const $date = $("#potion-date");
+        const colorHex = $("#potion-color").val();
+
+        if ($name.val().trim().length < 3) {
+          setFieldError($name, "#err-potion-name", "A bájital nevének legalább 3 karakter hosszúnak kell lennie!");
+          isValid = false;
+        } else {
+          clearFieldError($name, "#err-potion-name");
+        }
+
+        if ($creator.val().trim().length < 2) {
+          setFieldError($creator, "#err-creator-name", "Add meg a készítő nevét (legalább 2 karakter)!");
+          isValid = false;
+        } else {
+          clearFieldError($creator, "#err-creator-name");
+        }
+
+        if ($desc.val().trim().length < 10) {
+          setFieldError($desc, "#err-potion-desc", "A leírás legalább 10 karakter hosszú legyen!");
+          isValid = false;
+        } else {
+          clearFieldError($desc, "#err-potion-desc");
+        }
+
+        if ($selectedType.length === 0) {
+          setFieldError($("#type-group"), "#err-potion-type", "Válassz ki egy bájital formát!");
+          isValid = false;
+        } else {
+          clearFieldError($("#type-group"), "#err-potion-type");
+        }
+
+        if (!$date.val()) {
+          setFieldError($date, "#err-potion-date", "Add meg a felfedezés dátumát!");
+          isValid = false;
+        } else {
+          clearFieldError($date, "#err-potion-date");
+        }
+
+        if (!isValid) return;
+
+        // Collect selected checkboxes
+        const mods = [];
+        $("input[name='modifiers']:checked").each(function () {
+          mods.push($(this).val());
+        });
+        const modText = mods.length > 0 ? mods.join(", ") : "Nincs módosító";
+
+        const bottleSprite = $selectedType.val();
+        const typeLabel = $selectedType.data("label");
+
+        // Create new HTML element & animate appearance
+        const $card = $(`
+          <div class="custom-potion-card" style="display: none;">
+            <div class="potion-wrap">
+              <img src="assets/items/potions/${bottleSprite}.png" class="potion-glass" alt="${$name.val()}">
+              <div class="potion-liquid" style="background-color: ${colorHex};"></div>
+            </div>
+            <div class="custom-potion-info">
+              <h3 style="margin: 0 0 4px 0; color: ${colorHex};">${$("<div>").text($name.val().trim()).html()}</h3>
+              <div class="tt-hint">${typeLabel} • Készítő: ${$("<div>").text($creator.val().trim()).html()} (${$date.val()})</div>
+              <p style="margin: 6px 0;">${$("<div>").text($desc.val().trim()).html()}</p>
+              <div class="tt-effect">Módosítók: ${modText}</div>
+            </div>
+          </div>
+        `);
+
+        $("#empty-list-hint").hide();
+        $("#custom-potions-list").prepend($card);
+        $card.fadeIn(400);
+
+        // Modify existing HTML element (counter)
+        createdCount++;
+        $("#potion-counter").text(createdCount);
+
+        this.reset();
+      });
+    });
+  </script>
+
+</body>
+</html>

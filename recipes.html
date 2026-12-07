@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Bájitalfőző Portál — Receptek</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+  <nav class="mc-nav">
+    <ul>
+      <li><a href="index.html">Főoldal</a></li>
+      <li><a href="recipes.html" class="active">Receptek</a></li>
+      <li><a href="brew.html">Főzőállvány</a></li>
+      <li><a href="custom.html">Bájital Tervező</a></li>
+    </ul>
+  </nav>
+
+  <main class="page-container">
+    <section class="content-card">
+      <h1>Hivatalos Bájital Receptkönyv</h1>
+      <p>Kereshetsz név vagy hozzávaló alapján, illetve szűrheted a bájitalokat hatástípus szerint.</p>
+
+      <div class="filter-bar">
+        <input type="text" id="recipe-search" class="mc-input" placeholder="Keresés (pl. Strength, Blaze, Speed)...">
+        <div class="filter-buttons">
+          <button type="button" class="mc-btn filter-btn active-filter" data-filter="all">Összes</button>
+          <button type="button" class="mc-btn filter-btn" data-filter="positive">Pozitív</button>
+          <button type="button" class="mc-btn filter-btn" data-filter="negative">Negatív</button>
+          <button type="button" class="mc-btn filter-btn" data-filter="base">Alap főzetek</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="recipe-table" class="mc-table">
+          <thead>
+            <tr>
+              <th>Ikon</th>
+              <th>Bájital neve</th>
+              <th>Alap főzet</th>
+              <th>Hozzávaló</th>
+              <th>Hatás & Időtartam</th>
+            </tr>
+          </thead>
+          <tbody id="recipe-tbody"></tbody>
+        </table>
+      </div>
+
+      <p id="no-results-msg" style="display: none; color: #FF5555; margin-top: 14px;">
+        Nincs a keresésnek megfelelő bájital.
+      </p>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    $(document).ready(function () {
+      const $tbody = $("#recipe-tbody");
+
+      const RECIPE_SOURCES = [
+        { key: "awkward", base: "Water Bottle", ingId: "nether_wart", cat: "base" },
+        { key: "mundane", base: "Water Bottle", ingId: "redstone", cat: "base" },
+        { key: "thick", base: "Water Bottle", ingId: "glowstone_dust", cat: "base" },
+        { key: "weakness", base: "Water Bottle", ingId: "fermented_spider_eye", cat: "negative" },
+        { key: "swiftness", base: "Awkward Potion", ingId: "sugar", cat: "positive" },
+        { key: "leaping", base: "Awkward Potion", ingId: "rabbit_foot", cat: "positive" },
+        { key: "strength", base: "Awkward Potion", ingId: "blaze_powder", cat: "positive" },
+        { key: "healing", base: "Awkward Potion", ingId: "glistering_melon_slice", cat: "positive" },
+        { key: "poison", base: "Awkward Potion", ingId: "spider_eye", cat: "negative" },
+        { key: "regeneration", base: "Awkward Potion", ingId: "ghast_tear", cat: "positive" },
+        { key: "fire_resistance", base: "Awkward Potion", ingId: "magma_cream", cat: "positive" },
+        { key: "water_breathing", base: "Awkward Potion", ingId: "pufferfish", cat: "positive" },
+        { key: "night_vision", base: "Awkward Potion", ingId: "golden_carrot", cat: "positive" },
+        { key: "turtle_master", base: "Awkward Potion", ingId: "turtle_helmet", cat: "positive" },
+        { key: "slow_falling", base: "Awkward Potion", ingId: "phantom_membrane", cat: "positive" },
+        { key: "slowness", base: "Swiftness / Leaping", ingId: "fermented_spider_eye", cat: "negative" },
+        { key: "invisibility", base: "Night Vision", ingId: "fermented_spider_eye", cat: "positive" },
+        { key: "harming", base: "Healing / Poison", ingId: "fermented_spider_eye", cat: "negative" },
+        { key: "wind_charging", base: "Awkward Potion", ingId: "breeze_rod", cat: "negative" },
+        { key: "weaving", base: "Awkward Potion", ingId: "cobweb", cat: "negative" },
+        { key: "oozing", base: "Awkward Potion", ingId: "slime_block", cat: "negative" },
+        { key: "infestation", base: "Awkward Potion", ingId: "stone", cat: "negative" }
+      ];
+
+      RECIPE_SOURCES.forEach(item => {
+        const display = formatPotionDisplay({ type: item.key, form: "normal", mod: "none" });
+        const ing = INGREDIENTS.find(i => i.id === item.ingId);
+        const effectClass = display.isNegative ? "tt-negative" : (item.cat === "base" ? "tt-hint" : "tt-effect");
+
+        const $row = $(`
+          <tr class="recipe-row" data-category="${item.cat}">
+            <td>
+              <div class="potion-wrap" style="margin: 0 auto;">
+                <img src="assets/items/potions/potion.png" class="potion-glass" alt="${display.title}">
+                <div class="potion-liquid" style="background-color: ${display.color};"></div>
+              </div>
+            </td>
+            <td><strong>${display.title}</strong></td>
+            <td>${item.base}</td>
+            <td>
+              <img src="${ing.img}" alt="${ing.name}" class="inline-icon">
+              ${ing.name}
+            </td>
+            <td class="${effectClass}">${display.effect}</td>
+          </tr>
+        `);
+
+        $tbody.append($row);
+      });
+
+      let currentCategory = "all";
+
+      function filterTable() {
+        const query = $("#recipe-search").val().toLowerCase().trim();
+        let visibleCount = 0;
+
+        $("tbody tr.recipe-row").each(function () {
+          const $tr = $(this);
+          const text = $tr.text().toLowerCase();
+          const rowCat = $tr.data("category");
+
+          const matchesSearch = text.includes(query);
+          const matchesCat = (currentCategory === "all") || (rowCat === currentCategory);
+
+          if (matchesSearch && matchesCat) {
+            $tr.show();
+            visibleCount++;
+          } else {
+            $tr.hide();
+          }
+        });
+
+        if (visibleCount === 0) {
+          $("#no-results-msg").fadeIn(200);
+        } else {
+          $("#no-results-msg").hide();
+        }
+      }
+
+      $("#recipe-search").on("keyup", filterTable);
+
+      $(".filter-btn").on("click", function () {
+        $(".filter-btn").removeClass("active-filter");
+        $(this).addClass("active-filter");
+        currentCategory = $(this).data("filter");
+        filterTable();
+      });
+    });
+  </script>
+
+</body>
+</html>

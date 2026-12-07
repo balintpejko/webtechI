@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Minecraft Brewing Stand</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+   <nav class="mc-nav">
+    <ul>
+      <li><a href="index.html">Főoldal</a></li>
+      <li><a href="recipes.html">Receptek</a></li>
+      <li><a href="brew.html" class="active">Főzőállvány</a></li>
+      <li><a href="custom.html">Bájital Tervező</a></li>
+    </ul>
+  </nav>
+
+  <div id="mc-tooltip" class="mc-tooltip hidden"></div>
+
+  <div class="mc-gui" id="brewing-gui">
+    
+    <div class="gui-fuel-bar"></div>
+    <div class="gui-bubbles" id="gui-bubbles"></div>
+    <div class="gui-arrow" id="gui-arrow"></div>
+
+    <div class="gui-slot" style="left: 51px; top: 51px;" 
+         data-name="Blaze Powder" data-desc="Brewing Fuel (Active)">
+      <img src="assets/items/blaze_powder.png" alt="Blaze Powder">
+    </div>
+
+    <div id="ingredient-slot" class="gui-slot drop-zone" style="left: 237px; top: 51px;"></div>
+
+    <div id="bottle-0" class="gui-slot bottle-slot" style="left: 168px; top: 153px;" draggable="true"></div>
+    <div id="bottle-1" class="gui-slot bottle-slot" style="left: 237px; top: 174px;" draggable="true"></div>
+    <div id="bottle-2" class="gui-slot bottle-slot" style="left: 306px; top: 153px;" draggable="true"></div>
+
+    <div id="inventory-grid"></div>
+
+    <div id="hotbar-grid"></div>
+
+  </div>
+
+  <div class="gui-footer">
+    <button class="mc-btn" onclick="resetBottles()">Refill Water Bottles</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
